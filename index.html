@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linked List, Stack, Queue and Tower of Hanoi Demos</title>
+<style>
+:root{--bg:#0f1420;--panel:#182033;--line:#2b3652;--ink:#f2efe6;--mute:#9aa6c0;--amber:#ffb347;--teal:#4dd4c0;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Segoe UI",system-ui,sans-serif}
+nav{display:flex;gap:8px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+nav b{margin-right:auto;font-size:21px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:inherit;padding:6px 12px;cursor:pointer}
+nav button.cur{color:var(--ink);border-color:var(--amber)}
+main{max-width:1200px;margin:auto;padding:20px}
+section{display:none}section.on{display:block}
+h2{margin:6px 0}h3{margin:0 0 8px;font-size:18px;color:var(--teal)}
+.mute{color:var(--mute);margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+input,select{background:#0f1420;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+.btn{background:var(--teal);color:#08201c;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;margin:2px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.15)}
+.badge{display:inline-block;margin:0 10px 6px 6px;padding:2px 14px;border-radius:999px;border:1px solid var(--amber);color:var(--amber);font:600 16px Consolas,monospace}.badge.full{border-color:var(--red);color:var(--red)}.badge.empty{border-color:var(--mute);color:var(--mute)}
+.mx{border-collapse:collapse}.mx td,.mx th{width:54px;height:42px;text-align:center;font:17px Consolas,monospace}.mx td.nz{background:#223051;color:var(--teal);font-weight:700}
+.pop{animation:flash 1.2s}@keyframes flash{from{background:#ffb347;color:#0f1420}}
+.msg{margin-top:8px;min-height:27px;color:var(--amber)}.err{color:var(--red)}
+.scroll{overflow-x:auto}
+.log{height:160px;overflow:auto;font:15px Consolas,monospace}
+.log div{padding:2px 0;border-bottom:1px solid var(--line)}
+pre.code{font:15px/1.6 Consolas,monospace;margin:0;overflow-x:auto}
+pre.code span{display:block;padding:0 8px;border-left:3px solid transparent;white-space:pre}
+pre.code span.hl{background:#2a3a5c;border-color:var(--amber)}
+svg text{fill:var(--ink);font:16px Consolas,monospace}
+svg .lab{fill:var(--amber);font-weight:700}
+.node rect{fill:#223051;stroke:var(--teal);stroke-width:2}
+.node{transform-box:fill-box}
+.pop-in{animation:pin .5s ease}@keyframes pin{from{opacity:0;transform:translateY(-35px)}to{opacity:1;transform:none}}
+.out{animation:fo .4s forwards}@keyframes fo{to{opacity:0;transform:translateY(35px)}}
+.stackv{display:flex;flex-direction:column;gap:6px;max-width:240px;min-height:60px}
+.queuev{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.item{background:#223051;border:2px solid var(--teal);border-radius:8px;padding:6px 14px;text-align:center}
+.item.top{border-color:var(--amber)}
+table{border-collapse:collapse;margin-top:4px}td,th{border:1px solid var(--line);padding:4px 14px;text-align:left}
+ul{margin:0;padding-left:22px}
+.row{margin:6px 0;font:16px Consolas,monospace}
+.chip{background:#223051;border:1px solid var(--teal);border-radius:6px;padding:1px 8px}
+@media(prefers-reduced-motion:reduce){.pop-in,.out{animation:none}}
+</style></head>
+<body>
+<nav><b>Linked List Demos</b>
+<button data-t="list" class="cur">Linked List</button><button data-t="stack">Stack</button><button data-t="queue">Queue</button><button data-t="hanoi">Tower of Hanoi</button><button data-t="clist">Circular List</button><button data-t="sparse">Sparse Matrix</button><button data-t="btree">Binary Tree</button><button data-t="bst">BST</button><button data-t="avl">AVL Tree</button></nav>
+<main><section id="list" class="on"></section><section id="stack"></section><section id="queue"></section><section id="hanoi"></section><section id="clist"></section><section id="sparse"></section><section id="btree"></section><section id="bst"></section><section id="avl"></section></main>
+<script>
+/* ===== Core data structure: singly linked list (shared by all three demos) ===== */
+class Node{constructor(d){this.data=d;this.next=null}}
+class SinglyLinkedList{
+  constructor(){this.head=null;this.tail=null;this.n=0}
+  insertAtHead(d){const x=new Node(d);x.next=this.head;this.head=x;if(!this.tail)this.tail=x;this.n++}
+  insertAtTail(d){const x=new Node(d);if(this.tail)this.tail.next=x;else this.head=x;this.tail=x;this.n++}
+  deleteAtHead(){if(!this.head)return null;const d=this.head.data;this.head=this.head.next;if(!this.head)this.tail=null;this.n--;return d}
+  peekHead(){return this.head?this.head.data:null}
+  isEmpty(){return this.head===null}
+  size(){return this.n}
+  toArray(){const a=[];for(let c=this.head;c;c=c.next)a.push(c.data);return a}
+  deleteAtTail(){if(!this.head)return null;if(this.head===this.tail)return this.deleteAtHead();let c=this.head;while(c.next!==this.tail)c=c.next;const d=this.tail.data;c.next=null;this.tail=c;this.n--;return d}   // O(n): must walk to second-last node
+  insertAt(p,d){if(p<=0)return this.insertAtHead(d);if(p>=this.n)return this.insertAtTail(d);let c=this.head;for(let i=0;i<p-1;i++)c=c.next;const x=new Node(d);x.next=c.next;c.next=x;this.n++}
+  deleteValue(v){if(!this.head)return -1;if(this.head.data===v){this.deleteAtHead();return 0}let c=this.head,i=1;while(c.next){if(c.next.data===v){if(c.next===this.tail)this.tail=c;c.next=c.next.next;this.n--;return i}c=c.next;i++}return -1}
+  search(v){let i=0;for(let c=this.head;c;c=c.next,i++)if(c.data===v)return i;return -1}
+  reverse(){let prev=null,cur=this.head;this.tail=this.head;while(cur){const nx=cur.next;cur.next=prev;prev=cur;cur=nx}this.head=prev}
+}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ===== Draw the linked list as an SVG: [data | next] boxes, arrows, pointers, NULL ===== */
+function drawList(svg,L,o){
+  const a=L.toArray(),W=110,H=46,G=36,Y=55;
+  const defs='<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ffb347"/></marker></defs>';
+  if(!a.length){svg.setAttribute('viewBox','0 0 420 100');svg.style.width='420px';svg.style.height='100px';
+    svg.innerHTML=defs+`<text class="lab" x="10" y="55">${o.head}</text><text x="${o.head.length*10+25}" y="55">→ NULL (empty)</text>`;return}
+  const vw=20+a.length*(W+G)+70;svg.setAttribute('viewBox',`0 0 ${vw} 150`);svg.style.width=vw+'px';svg.style.height='150px';
+  let s=defs;
+  a.forEach((v,i)=>{const x=20+i*(W+G);
+    s+=`<g class="node ${o.add===i?'pop-in':''} ${o.del===i?'out':''}"><rect x="${x}" y="${Y}" width="${W}" height="${H}" rx="8"/>
+    <line x1="${x+72}" y1="${Y}" x2="${x+72}" y2="${Y+H}" stroke="#4dd4c0"/>
+    <text x="${x+36}" y="${Y+29}" text-anchor="middle">${esc(v)}</text><circle cx="${x+91}" cy="${Y+23}" r="5" fill="#ffb347"/>
+    <path d="M${x+91} ${Y+23}H${x+W+G-4}" stroke="#ffb347" stroke-width="2" marker-end="url(#ar)"/></g>`;
+    if(i===a.length-1)s+=`<text x="${x+W+G+2}" y="${Y+29}">NULL</text>`;
+  });
+  s+=`<text class="lab" x="20" y="38">▼ ${o.head}</text>`;
+  if(o.tail)s+=`<text class="lab" x="${20+(a.length-1)*(W+G)}" y="${Y+H+30}">▲ ${o.tailN||'REAR'}</text>`;
+  svg.innerHTML=s;
+}
+
+/* ===== Pseudocode panel: highlights lines one by one while an operation runs ===== */
+function codePanel(el,ops){
+  const flat=[],off={};
+  for(const k in ops){off[k]=flat.length;flat.push(...ops[k]);flat.push('')}
+  el.innerHTML=flat.map(l=>`<span>${esc(l)||' '}</span>`).join('');
+  let t=[];
+  return (op,idx)=>{t.forEach(clearTimeout);t=[];
+    idx.forEach((i,k)=>t.push(setTimeout(()=>{[...el.children].forEach(s=>s.classList.remove('hl'));el.children[off[op]+i].classList.add('hl')},k*420)))};
+}
+
+/* ===== Page template shared by the Stack and Queue demos ===== */
+const tpl=c=>`<h2>${c.title}</h2><p class="mute">${c.sub}</p>
+<div class="card">Max size <input id="${c.id}-max" type="number" min="1" max="12" value="5" style="width:80px"><span class="badge" id="${c.id}-st"></span><br><input id="${c.id}-in" placeholder="value" maxlength="8" size="9">
+<button class="btn" data-a="add">${c.addN}</button><button class="btn" data-a="remove">${c.remN}</button>
+<button class="btn alt" data-a="peek">${c.peekN}</button><button class="btn alt" data-a="empty">IsEmpty</button><button class="btn alt" data-a="full">IsFull</button>
+<button class="btn alt" data-a="size">Size</button><button class="btn alt" data-a="clear">Clear</button>
+<div class="msg" id="${c.id}-msg"></div></div>
+<div class="card"><h3>Linked list</h3><div class="scroll"><svg id="${c.id}-svg"></svg></div></div>
+<div class="grid"><div class="card"><h3>${c.viewT}</h3><div id="${c.id}-view" class="${c.cls}"></div></div>
+<div class="card"><h3>Operation log</h3><div class="log" id="${c.id}-log"></div></div></div>
+<div class="grid"><div class="card"><h3>Pseudocode</h3><pre class="code" id="${c.id}-code"></pre></div>
+<div class="card"><h3>How it works</h3><ul>${c.how.map(h=>`<li>${h}</li>`).join('')}</ul>
+<h3 style="margin-top:14px">Time complexity</h3><table><tr><th>Operation</th><th>Time</th></tr>
+${[c.addN,c.remN,c.peekN,'IsEmpty','IsFull','Size'].map(o=>`<tr><td>${o}</td><td>O(1)</td></tr>`).join('')}</table></div></div>`;
+
+function makeDemo(c){
+  const L=new SinglyLinkedList(),sec=document.getElementById(c.id),q=s=>document.getElementById(c.id+'-'+s);
+  let busy=false;
+  sec.innerHTML=tpl(c);
+  const hl=codePanel(q('code'),c.ops);
+  const say=(t,bad)=>{const m=q('msg');m.textContent=t;m.className='msg'+(bad?' err':'')};
+  const log=(t,bad)=>{const d=document.createElement('div');d.textContent=t;if(bad)d.className='err';q('log').prepend(d)};
+  const cap=()=>Math.max(1,Math.min(12,parseInt(q('max').value)||5));   // maximum size chosen by the user
+  const stat=()=>{const b=q('st'),n=L.size(),m=cap();b.textContent=`Size ${n} / ${m}`+(n===0?' · EMPTY':n>=m?' · FULL':'');b.className='badge'+(n===0?' empty':n>=m?' full':'')};
+  const draw=(o={})=>{drawList(q('svg'),L,{...o,tail:c.tail,head:c.headN});q('view').innerHTML=c.view(L.toArray());stat()};
+  const acts={
+    add(){if(busy)return;const i=q('in'),v=i.value.trim();
+      if(!v){say('Type a value first.',1);return}
+      if(L.size()>=cap()){const m=`${c.over} (max ${cap()})`;say(m,1);log(m,1);hl('add',[1]);return}
+      const was=L.isEmpty();
+      if(c.tail)L.insertAtTail(v);else L.insertAtHead(v);       // queue: tail, stack: head
+      draw({add:c.tail?L.size()-1:0});hl('add',c.addTrace(was));
+      const m=c.addLog(v);log(m);say(m);i.value='';i.focus()},
+    remove(){if(busy)return;
+      if(L.isEmpty()){say(c.under,1);log(c.under,1);hl('remove',[1]);return}
+      busy=true;draw({del:0});hl('remove',c.ops.remove.map((_,i)=>i));
+      setTimeout(()=>{const v=L.deleteAtHead();draw();const m=c.remLog(v);log(m);say(m);busy=false},420)},   // always delete at head
+    peek(){if(L.isEmpty()){say('Empty: nothing to '+c.peekN.toLowerCase()+'.',1);log(c.peekN+' on empty',1);hl('peek',[1]);return}
+      const m=`${c.peekN}: ${L.peekHead()}`;say(m);log(m);hl('peek',[0,1,2])},
+    empty(){const m='IsEmpty → '+L.isEmpty();say(m);log(m)},
+    full(){const m='IsFull → '+(L.size()>=cap());say(m);log(m)},
+    size(){const m='Size → '+L.size();say(m);log(m)},
+    clear(){if(busy)return;while(!L.isEmpty())L.deleteAtHead();draw();say('Cleared.');log('Cleared all nodes')}
+  };
+  sec.onclick=e=>{const a=e.target.dataset.a;if(a)acts[a]()};
+  q('in').onkeydown=e=>{if(e.key==='Enter')acts.add()};
+  q('max').oninput=stat;
+  draw();
+}
+
+/* ===== Singly linked list demo: insert, delete, search, traverse, reverse ===== */
+(function(){
+  const sec=document.getElementById('list'),L=new SinglyLinkedList(),q=s=>document.getElementById('l-'+s);
+  const rows=[['Insert at head','O(1)'],['Insert at tail (tail pointer)','O(1)'],['Insert at position','O(n)'],['Delete head','O(1)'],['Delete tail','O(n)'],['Delete by value','O(n)'],['Search','O(n)'],['Traverse','O(n)'],['Reverse','O(n)']];
+  sec.innerHTML=`<h2>Singly linked list</h2><p class="mute">Each node holds data and a pointer to the next node. The last node points to NULL.</p>
+  <div class="card"><span class="badge" id="l-st"></span><br><input id="l-v" placeholder="value" maxlength="8" size="9"> <input id="l-p" placeholder="position" type="number" min="0" style="width:120px">
+  <div style="margin-top:6px"><button class="btn" data-a="head">Insert at head</button><button class="btn" data-a="tail">Insert at tail</button><button class="btn" data-a="pos">Insert at position</button></div>
+  <div><button class="btn alt" data-a="dh">Delete head</button><button class="btn alt" data-a="dt">Delete tail</button><button class="btn alt" data-a="dv">Delete by value</button><button class="btn alt" data-a="find">Search</button><button class="btn alt" data-a="trav">Traverse</button><button class="btn alt" data-a="rev">Reverse</button><button class="btn alt" data-a="clr">Clear</button></div>
+  <div class="msg" id="l-msg"></div></div>
+  <div class="card"><h3>Linked list</h3><div class="scroll"><svg id="l-svg"></svg></div></div>
+  <div class="grid"><div class="card"><h3>Operation log</h3><div class="log" id="l-log"></div></div><div class="card"><h3>Pseudocode</h3><pre class="code" id="l-code"></pre></div></div>
+  <div class="card"><h3>How it works</h3><ul><li>A node is a box with data and a next pointer.</li><li>HEAD points to the first node and TAIL to the last; the last next is NULL.</li><li>Changing the head is quick because no other node moves.</li><li>Reaching the middle or end by walking the next pointers takes O(n).</li></ul>
+  <h3 style="margin-top:14px">Time complexity</h3><table><tr><th>Operation</th><th>Time</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;
+  const hl=codePanel(q('code'),{
+    head:['insertAtHead(x):','  node = new Node(x)','  node.next = head','  head = node'],
+    tail:['insertAtTail(x):','  node = new Node(x)','  if head == NULL: head = tail = node','  else: tail.next = node; tail = node'],
+    pos:['insertAt(p, x):','  walk to the node at p-1      // O(n)','  node = new Node(x)','  node.next = cur.next; cur.next = node'],
+    dh:['deleteAtHead():','  if head == NULL: error "empty"','  head = head.next'],
+    dt:['deleteAtTail():','  if head == NULL: error "empty"','  walk to the second-last node // O(n)','  secondLast.next = NULL; tail = secondLast'],
+    dv:['deleteValue(v):','  walk with prev and cur until cur.data == v','  prev.next = cur.next         // skip the node'],
+    find:['search(v):','  cur = head','  while cur != NULL:','    if cur.data == v: return index','    cur = cur.next','  return -1'],
+    trav:['traverse():','  cur = head','  while cur != NULL: print cur.data; cur = cur.next'],
+    rev:['reverse():','  prev = NULL; cur = head','  while cur != NULL:','    next = cur.next; cur.next = prev','    prev = cur; cur = next','  head = prev']});
+  const say=(t,bad)=>{const m=q('msg');m.textContent=t;m.className='msg'+(bad?' err':'')};
+  const log=(t,bad)=>{const d=document.createElement('div');d.textContent=t;if(bad)d.className='err';q('log').prepend(d)};
+  const draw=o=>{drawList(q('svg'),L,{...(o||{}),tail:true,tailN:'TAIL',head:'HEAD'});const b=q('st');b.textContent=L.isEmpty()?'EMPTY · size 0':`Size ${L.size()} · no maximum (grows dynamically)`;b.className='badge'+(L.isEmpty()?' empty':'')};
+  const done=(op,idx,m,o)=>{draw(o);hl(op,idx);log(m);say(m)};
+  const bad=(op,m)=>{say(m,1);log(m,1);hl(op,[1])};
+  const val=()=>q('v').value.trim();
+  const acts={
+    head(){const v=val();if(!v)return say('Type a value first.',1);L.insertAtHead(v);done('head',[0,1,2,3],`Inserted ${v} at head`,{add:0});q('v').value=''},
+    tail(){const v=val();if(!v)return say('Type a value first.',1);L.insertAtTail(v);done('tail',[0,1,2,3],`Inserted ${v} at tail`,{add:L.size()-1});q('v').value=''},
+    pos(){const v=val(),p=parseInt(q('p').value);if(!v||isNaN(p))return say('Enter a value and a position (0 = head).',1);
+      const at=Math.min(Math.max(p,0),L.size());L.insertAt(at,v);done('pos',[0,1,2,3],`Inserted ${v} at position ${at}`,{add:at});q('v').value=''},
+    dh(){if(L.isEmpty())return bad('dh','List is empty.');const v=L.deleteAtHead();done('dh',[0,1,2],`Deleted head node (${v})`)},
+    dt(){if(L.isEmpty())return bad('dt','List is empty.');const v=L.deleteAtTail();done('dt',[0,1,2,3],`Deleted tail node (${v})`)},
+    dv(){const v=val();if(!v)return say('Type the value to delete.',1);const i=L.deleteValue(v);
+      if(i<0)return bad('dv',`${v} not found.`);done('dv',[0,1,2],`Deleted ${v} (was at position ${i})`)},
+    find(){const v=val();if(!v)return say('Type the value to search.',1);const i=L.search(v);
+      const m=i<0?`${v} not found (-1)`:`${v} found at position ${i}`;say(m,i<0);log(m,i<0);hl('find',i<0?[0,1,2,5]:[0,1,2,3])},
+    trav(){const m='Traversal: '+(L.toArray().join(' → ')||'(empty)')+' → NULL';say(m);log(m);hl('trav',[0,1,2])},
+    rev(){L.reverse();done('rev',[0,1,2,3,4,5],'Reversed: '+(L.toArray().join(' → ')||'(empty)'))},
+    clr(){while(!L.isEmpty())L.deleteAtHead();draw();say('Cleared.');log('Cleared all nodes')}
+  };
+  sec.onclick=e=>{const a=e.target.dataset.a;if(a)acts[a]()};
+  q('v').onkeydown=e=>{if(e.key==='Enter')acts.head()};
+  draw();
+})();
+
+makeDemo({id:'stack',title:'Stack (LIFO) on a singly linked list',
+  sub:'Push and pop both happen at the head, so the last value in is the first value out.',
+  addN:'Push',remN:'Pop',peekN:'Peek',headN:'TOP',tail:false,viewT:'Stack view (top first)',cls:'stackv',
+  view:a=>a.length?a.map((v,i)=>`<div class="item ${i?'':'top'}">${esc(v)}${i?'':' ◀ TOP'}</div>`).join(''):'<i class="mute">Stack is empty</i>',
+  under:'Stack Underflow: nothing to pop.',over:'Stack Overflow: stack is full',
+  addLog:v=>`Pushed ${v} → new head (TOP)`,remLog:v=>`Popped ${v} → TOP moved to next node`,addTrace:()=>[0,1,2,3,4],
+  ops:{add:['push(x):','  if size == MAX: error "Stack Overflow"','  node = new Node(x)','  node.next = head','  head = node        // new TOP'],
+       remove:['pop():','  if head == NULL: error "Stack Underflow"','  value = head.data','  head = head.next   // TOP moves down','  return value'],
+       peek:['peek():','  if head == NULL: error "empty"','  return head.data']},
+  how:['The head of the list is the TOP of the stack.','Push makes a new node and links it in front of the old head.','Pop removes the head node, so the next node becomes the TOP.','Popping an empty stack gives Stack Underflow.']});
+
+makeDemo({id:'queue',title:'Queue (FIFO) on a singly linked list',
+  sub:'Enqueue adds at the tail and dequeue removes from the head, so the first value in is the first value out.',
+  addN:'Enqueue',remN:'Dequeue',peekN:'Front',headN:'FRONT',tail:true,viewT:'Queue view (front to rear)',cls:'queuev',
+  view:a=>a.length?'<b style="color:var(--amber)">FRONT ▶</b>'+a.map(v=>`<div class="item">${esc(v)}</div>`).join('')+'<b style="color:var(--amber)">◀ REAR</b>':'<i class="mute">Queue is empty</i>',
+  under:'Queue Underflow: nothing to dequeue.',over:'Queue Full: cannot enqueue',
+  addLog:v=>`Enqueued ${v} → new tail (REAR)`,remLog:v=>`Dequeued ${v} → FRONT moved to next node`,addTrace:was=>was?[0,1,2,3]:[0,1,2,4],
+  ops:{add:['enqueue(x):','  if size == MAX: error "Queue Full"','  node = new Node(x)','  if tail == NULL: head = tail = node','  else: tail.next = node; tail = node   // new REAR'],
+       remove:['dequeue():','  if head == NULL: error "Queue Underflow"','  value = head.data','  head = head.next   // FRONT moves','  if head == NULL: tail = NULL','  return value'],
+       peek:['front():','  if head == NULL: error "empty"','  return head.data']},
+  how:['The head is the FRONT and the tail is the REAR.','Enqueue links a new node after the tail in O(1) because we keep a tail pointer.','Dequeue removes the head node and moves FRONT forward.','Dequeuing an empty queue gives Queue Underflow.']});
+
+/* ===== Tower of Hanoi: each peg is a stack (singly linked list), top disc = head ===== */
+(function(){
+  const sec=document.getElementById('hanoi'),$=id=>document.getElementById(id),N='ABC';
+  sec.innerHTML=`<h2>Tower of Hanoi on linked-list stacks</h2>
+  <p class="mute">Each peg is a stack. Click a source peg, then a destination peg. A larger disc can never sit on a smaller one.</p>
+  <div class="card">Discs <select id="h-n">${[3,4,5,6,7].map(n=>`<option>${n}</option>`).join('')}</select>
+  <button class="btn alt" id="h-reset">Reset</button><button class="btn" id="h-auto">Auto Solve</button><button class="btn alt" id="h-pause">Pause</button>
+  Speed <input type="range" id="h-spd" min="100" max="1500" value="900"> <b id="h-cnt" style="color:var(--amber)"></b><div class="msg" id="h-msg"></div></div>
+  <div class="card"><div class="scroll"><svg id="h-svg" viewBox="0 0 720 270" style="width:100%;min-width:600px"></svg></div></div>
+  <div class="card"><h3>Linked-list view of each peg (top disc is the head)</h3><div id="h-ll"></div></div>
+  <div class="grid"><div class="card"><h3>Operation log</h3><div class="log" id="h-log"></div></div>
+  <div class="card"><h3>Pseudocode</h3><pre class="code" id="h-code"></pre></div></div>
+  <div class="card"><h3>How it works</h3><ul><li>Three pegs, each a stack on a singly linked list.</li><li>A move pops the top disc of one peg and pushes it on another.</li><li>Auto Solve uses recursion: move n-1 discs aside, move the biggest, move n-1 back.</li><li>The minimum number of moves is 2ⁿ − 1.</li></ul>
+  <h3 style="margin-top:14px">Time complexity</h3><table><tr><th>Operation</th><th>Time</th></tr><tr><td>One move (pop + push)</td><td>O(1)</td></tr><tr><td>Full solution</td><td>O(2ⁿ)</td></tr></table></div>`;
+  const hl=codePanel($('h-code'),{h:['hanoi(n, from, to, via):','  if n == 0: return','  hanoi(n-1, from, via, to)','  disc = pop(from)    // deleteAtHead','  push(to, disc)      // insertAtHead','  hanoi(n-1, via, to, from)']});
+  let P,n,moves,sel,list,i,timer,paused,running;
+  const say=(t,bad)=>{const m=$('h-msg');m.textContent=t;m.className='msg'+(bad?' err':'')};
+  const log=(t,bad)=>{const d=document.createElement('div');d.textContent=t;if(bad)d.className='err';$('h-log').prepend(d)};
+  function draw(){
+    let s='';
+    [0,1,2].forEach(p=>{const cx=130+p*230;
+      s+=`<g data-p="${p}" style="cursor:pointer"><rect x="${cx-110}" y="10" width="220" height="250" rx="10" fill="${sel===p?'#2a3a5c':'transparent'}"/>
+      <rect x="${cx-4}" y="40" width="8" height="190" fill="#9aa6c0"/><rect x="${cx-100}" y="230" width="200" height="8" rx="4" fill="#9aa6c0"/>
+      <text x="${cx}" y="258" text-anchor="middle">Peg ${N[p]}</text>`;
+      P[p].toArray().reverse().forEach((d,k)=>{const w=30+d*(160/n),y=230-(k+1)*24;
+        s+=`<rect x="${cx-w/2}" y="${y}" width="${w}" height="22" rx="6" fill="hsl(${d*340/(n+1)} 70% 60%)"/><text x="${cx}" y="${y+17}" text-anchor="middle" style="fill:#0f1420">${d}</text>`});
+      s+='</g>'});
+    $('h-svg').innerHTML=s;
+    $('h-ll').innerHTML=[0,1,2].map(p=>{const a=P[p].toArray();
+      return `<div class="row"><b>Peg ${N[p]}</b> (${a.length}/${n} discs) TOP → ${a.map(d=>`<span class="chip">${d} | •</span>`).join(' → ')}${a.length?' → ':''}NULL</div>`}).join('');
+    $('h-cnt').textContent=`Moves: ${moves} / minimum ${2**n-1}`;
+  }
+  function reset(){clearTimeout(timer);running=paused=false;n=+$('h-n').value;
+    P=[0,1,2].map(()=>new SinglyLinkedList());for(let d=n;d>=1;d--)P[0].insertAtHead(d);   // biggest disc pushed first
+    moves=0;sel=null;$('h-log').innerHTML='';say('');$('h-pause').textContent='Pause';draw()}
+  function move(f,t){
+    const d=P[f].peekHead(),top=P[t].peekHead();
+    if(!P[t].isEmpty()&&top<d){const m=`Illegal: disc ${d} cannot go on smaller disc ${top}.`;say(m,1);log(m,1);draw();return false}
+    P[f].deleteAtHead();P[t].insertAtHead(d);moves++;hl('h',[3,4]);
+    const m=`Move ${moves}: disc ${d} ${N[f]} → ${N[t]} (pop ${N[f]}, push ${N[t]})`;log(m);say(m);draw();
+    if(P[2].size()===n){say(`Solved in ${moves} moves (minimum ${2**n-1}).`);log('Solved!')}
+    return true}
+  function pick(p){
+    if(running)return;
+    if(sel===null){if(P[p].isEmpty()){say(`Peg ${N[p]} is empty.`,1);return}sel=p;say(`From peg ${N[p]}. Now click the destination peg.`);draw()}
+    else{const f=sel;sel=null;if(f===p){say('Cancelled.');draw();return}move(f,p)}}
+  function step(){if(paused||!running)return;if(i>=list.length){running=false;return}
+    move(...list[i++]);timer=setTimeout(step,1600-$('h-spd').value)}
+  $('h-svg').onclick=e=>{const g=e.target.closest('[data-p]');if(g)pick(+g.dataset.p)};
+  $('h-auto').onclick=()=>{reset();list=[];(function h(k,a,b,c){if(!k)return;h(k-1,a,c,b);list.push([a,b]);h(k-1,c,b,a)})(n,0,2,1);i=0;running=true;step()};
+  $('h-pause').onclick=()=>{if(!running)return;paused=!paused;$('h-pause').textContent=paused?'Resume':'Pause';if(paused)clearTimeout(timer);else step()};
+  $('h-n').onchange=reset;$('h-reset').onclick=reset;
+  reset();
+})();
+
+/* ===== Helpers shared by the extra demos (circular list, sparse matrix, trees) ===== */
+function init(id,t,sub,ctl,info){
+  const sec=document.getElementById(id);
+  sec.innerHTML=`<h2>${t}</h2><p class="mute">${sub}</p><div class="card">${ctl}<div class="msg"></div></div><div class="card scroll" data-v></div><div class="card"><h3>Output</h3><div class="row" data-o style="min-height:30px"></div></div><div class="card"><h3>Info: definition and time complexity</h3>${info}</div>`;
+  const m=sec.querySelector('.msg');
+  sec.onclick=null;
+  return {sec,v:sec.querySelector('[data-v]'),o:sec.querySelector('[data-o]'),
+    say:(x,b)=>{m.textContent=x;m.className='msg'+(b?' err':'')},
+    inp:k=>sec.querySelector('[data-i="'+k+'"]').value.trim(),
+    on:acts=>{sec.onclick=e=>{const a=e.target.dataset.a;if(a)acts[a]()}}};
+}
+const num=s=>{const n=parseInt(s);return isNaN(n)?null:n};
+const btn=(a,l,alt)=>`<button class="btn${alt?' alt':''}" data-a="${a}">${l}</button>`;
+const inb=(k,ph)=>`<input data-i="${k}" placeholder="${ph}" style="width:110px"> `;
+const infoHTML=(d,rows)=>`<p style="margin-top:0">${d}</p><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+
+/* ===== Circular linked list: last node points back to the head ===== */
+(function(){
+  const R=init('clist','Circular linked list','The last node points back to the first node, so there is no NULL at the end.',
+    inb('v','value')+btn('h','Insert head')+btn('t','Insert tail')+btn('dh','Delete head',1)+btn('dv','Delete value',1)+btn('tr','Traverse circularly',1)+btn('c','Clear',1),
+    infoHTML('In a circular list the last node next pointer holds the address of HEAD. You can keep walking in a loop forever.',[['Insert head / tail (tail pointer kept)','O(1)'],['Delete head','O(1)'],['Delete value, search, traverse','O(n)']]));
+  const L=new SinglyLinkedList();let busy=false;
+  function draw(o){o=o||{};const a=L.toArray(),W=110,H=46,G=36,Y=50,x0=20;
+    if(!a.length){R.v.innerHTML='<i class="mute">HEAD → (empty list)</i>';return}
+    const vw=40+a.length*(W+G);
+    let s='<defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ffb347"/></marker></defs>';
+    a.forEach((d,i)=>{const x=x0+i*(W+G),hi=o.hi===i;
+      s+=`<g class="node ${o.add===i?'pop-in':''}"><rect x="${x}" y="${Y}" width="${W}" height="${H}" rx="8" style="${hi?'fill:#ffb347':''}"/><line x1="${x+72}" y1="${Y}" x2="${x+72}" y2="${Y+H}" stroke="#4dd4c0"/>
+      <text x="${x+36}" y="${Y+29}" text-anchor="middle" style="${hi?'fill:#0f1420':''}">${esc(d)}</text><circle cx="${x+91}" cy="${Y+23}" r="5" fill="#ffb347"/></g>`;
+      if(i<a.length-1)s+=`<path d="M${x+91} ${Y+23}H${x+W+G-4}" stroke="#ffb347" stroke-width="2" marker-end="url(#ar2)"/>`});
+    const xl=x0+(a.length-1)*(W+G);
+    s+=`<path d="M${xl+91} ${Y+23}H${xl+W+18}V${Y+H+42}H${x0+36}V${Y+H+4}" fill="none" stroke="#ffb347" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar2)"/>
+      <text class="lab" x="${x0}" y="36">▼ HEAD</text><text class="lab" x="${xl}" y="${Y+H+22}">▲ TAIL</text><text x="${vw/2}" y="${Y+H+64}" text-anchor="middle">last.next → HEAD (loop back)</text>`;
+    R.v.innerHTML=`<svg viewBox="0 0 ${vw+20} 170" style="width:${vw+20}px;height:170px">${s}</svg>`}
+  R.on({
+    h(){const v=R.inp('v');if(busy||!v)return R.say('Type a value first.',1);L.insertAtHead(v);draw({add:0});R.say(`Inserted ${v} at head; last node still points to HEAD`)},
+    t(){const v=R.inp('v');if(busy||!v)return R.say('Type a value first.',1);L.insertAtTail(v);draw({add:L.size()-1});R.say(`Inserted ${v} at tail; its next points back to HEAD`)},
+    dh(){if(busy)return;if(L.isEmpty())return R.say('List is empty.',1);const v=L.deleteAtHead();draw();R.say(`Deleted head (${v}); the last node now points to the new HEAD`)},
+    dv(){const v=R.inp('v');if(busy||!v)return R.say('Type the value to delete.',1);const i=L.deleteValue(v);if(i<0)return R.say(`${v} not found.`,1);draw();R.say(`Deleted ${v} (was at position ${i})`)},
+    tr(){if(busy)return;const n=L.size();if(!n)return R.say('List is empty.',1);busy=true;const out=[];
+      for(let k=0;k<=n;k++)setTimeout(()=>{out.push(L.toArray()[k%n]);draw({hi:k%n});R.o.textContent=out.join(' → ')+(k===n?' → (back to HEAD again)':'')},k*650);
+      setTimeout(()=>{busy=false;R.say('Circular traversal: after the last node we return to the first.')},(n+1)*650)},
+    c(){if(busy)return;while(!L.isEmpty())L.deleteAtHead();draw();R.o.textContent='';R.say('Cleared.')}});
+  draw();
+})();
+
+/* ===== Sparse matrix: grid on the left, triplet (row, col, value) table on the right ===== */
+(function(){
+  const R=init('sparse','Sparse matrix','Most cells are 0, so we store only the non-zero cells as (row, column, value) triplets.',
+    inb('r','row 0-4')+inb('c','col 0-4')+inb('x','value')+btn('a','Add element')+btn('rs','Reset',1),
+    infoHTML('A sparse matrix has mostly zeros. The triplet form saves memory by keeping only non-zero entries.',[['Add / update one element (search triplets)','O(k), k = non-zero count'],['Space: full matrix','O(rows × cols)'],['Space: triplets','O(k)']]));
+  let T=[];
+  function draw(last){
+    let g='<table class="mx"><tr><th></th>'+[0,1,2,3,4].map(c=>`<th>${c}</th>`).join('')+'</tr>';
+    for(let r=0;r<5;r++){g+=`<tr><th>${r}</th>`;for(let c=0;c<5;c++){const t=T.find(e=>e.r===r&&e.c===c);g+=`<td class="${t?'nz':''} ${t&&t===last?'pop':''}">${t?t.x:0}</td>`}g+='</tr>'}
+    g+='</table>';
+    const rows=T.map(t=>`<tr class="${t===last?'pop':''}"><td>${t.r}</td><td>${t.c}</td><td>${t.x}</td></tr>`).join('')||'<tr><td colspan="3">(empty)</td></tr>';
+    R.v.innerHTML=`<div style="display:flex;gap:40px;flex-wrap:wrap"><div><h3>5 × 5 matrix</h3>${g}</div><div><h3>Triplet table</h3><table class="mx"><tr><th>Row</th><th>Col</th><th>Value</th></tr>${rows}</table></div></div>`;
+    R.o.textContent=`Non-zero: ${T.length} of 25 cells. Matrix stores 25 numbers; triplets store ${T.length*3}.`}
+  R.on({
+    a(){const r=num(R.inp('r')),c=num(R.inp('c')),x=num(R.inp('x'));
+      if(r===null||c===null||x===null||r<0||r>4||c<0||c>4)return R.say('Enter row 0-4, column 0-4 and a number.',1);
+      const i=T.findIndex(e=>e.r===r&&e.c===c);
+      if(x===0){if(i>=0)T.splice(i,1);draw();return R.say(`(${r},${c}) set to 0, so it is not stored`)}
+      let t;if(i>=0){t=T[i];t.x=x}else{t={r,c,x};T.push(t)}
+      draw(t);R.say(`Added triplet (${r}, ${c}, ${x}) to the table`)},
+    rs(){T=[];draw();R.say('Reset.')}});
+  draw();
+})();
+
+/* ===== Tree drawing shared by Binary Tree, BST and AVL ===== */
+const ht=n=>n?1+Math.max(ht(n.l),ht(n.r)):0, bf=n=>ht(n.l)-ht(n.r);
+function drawTree(v,root,o){
+  o=o||{};if(!root){v.innerHTML='<i class="mute">Tree is empty</i>';return}
+  const pos=new Map();let i=0,md=0;
+  (function ino(n,d){if(!n)return;ino(n.l,d+1);pos.set(n,[40+i++*54,40+d*76]);md=Math.max(md,d);ino(n.r,d+1)})(root,0);
+  let e='',nd='';const hl=o.hl||{};
+  pos.forEach((p,n)=>{const x=p[0],y=p[1];
+    [n.l,n.r].forEach(c=>{if(c){const q=pos.get(c);e+=`<line x1="${x}" y1="${y}" x2="${q[0]}" y2="${q[1]}" stroke="${o.edge&&hl[c.v]?'#ffb347':'#4a5a80'}" stroke-width="2"/>`}});
+    const col=hl[n.v]||'#223051';
+    nd+=`<circle cx="${x}" cy="${y}" r="21" fill="${col}" stroke="#4dd4c0" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" style="fill:${hl[n.v]?'#0f1420':'#f2efe6'}">${n.v}</text>`;
+    if(o.bf){const b=bf(n);nd+=`<text x="${x}" y="${y-27}" text-anchor="middle" style="font-size:13px;fill:${Math.abs(b)>1?'#ff6b6b':'#ffb347'}">BF ${b}</text>`}});
+  const w=i*54+50,h=40+md*76+50;
+  v.innerHTML=`<svg viewBox="0 0 ${w} ${h}" style="width:${Math.max(w,300)}px;height:${h}px">${e}${nd}</svg>`;
+}
+
+/* ===== Binary tree + traversals ===== */
+(function(){
+  const R=init('btree','Binary tree and traversals','Nodes are added level by level, left to right. Then run a traversal to watch the visit order.',
+    inb('v','number')+btn('a','Add node')+btn('s','Add sample 1-7',1)+btn('in','Inorder',1)+btn('pre','Preorder',1)+btn('post','Postorder',1)+btn('c','Clear',1),
+    infoHTML('A binary tree: every node has at most two children (left and right).',[['Inorder','Left, Root, Right'],['Preorder','Root, Left, Right'],['Postorder','Left, Right, Root'],['Any traversal','O(n) time, O(h) space']]));
+  let root=null,busy=false;
+  const has=(n,x)=>!!n&&(n.v===x||has(n.l,x)||has(n.r,x));
+  const add=x=>{const nn={v:x,l:null,r:null};if(!root){root=nn;return}const q=[root];while(q.length){const c=q.shift();if(!c.l){c.l=nn;return}if(!c.r){c.r=nn;return}q.push(c.l,c.r)}};
+  const draw=h=>drawTree(R.v,root,{hl:h});
+  const order={in:(n,o)=>{if(n){order.in(n.l,o);o.push(n.v);order.in(n.r,o)}},pre:(n,o)=>{if(n){o.push(n.v);order.pre(n.l,o);order.pre(n.r,o)}},post:(n,o)=>{if(n){order.post(n.l,o);order.post(n.r,o);o.push(n.v)}}};
+  const trav=k=>{if(busy)return;if(!root)return R.say('Add some nodes first.',1);
+    const out=[];order[k](root,out);busy=true;
+    out.forEach((val,i)=>setTimeout(()=>{const h={};out.slice(0,i).forEach(x=>h[x]='#ffe066');h[val]='#4dd4c0';draw(h);R.o.textContent=out.slice(0,i+1).join(' → ')},i*650));
+    setTimeout(()=>{const h={};out.forEach(x=>h[x]='#ffe066');draw(h);busy=false;R.say(({in:'Inorder',pre:'Preorder',post:'Postorder'})[k]+' traversal finished.')},out.length*650)};
+  R.on({
+    a(){const x=num(R.inp('v'));if(busy||x===null)return R.say('Enter a number.',1);if(has(root,x))return R.say(`${x} already exists.`,1);add(x);draw({[x]:'#4dd4c0'});R.say(`Added ${x} at the next free spot`)},
+    s(){if(busy)return;root=null;[1,2,3,4,5,6,7].forEach(add);draw();R.o.textContent='';R.say('Sample tree 1-7 added.')},
+    in(){trav('in')},pre(){trav('pre')},post(){trav('post')},
+    c(){if(busy)return;root=null;draw();R.o.textContent='';R.say('Cleared.')}});
+  draw();
+})();
+
+/* ===== Binary search tree: insert, search, delete with path highlighting ===== */
+(function(){
+  const R=init('bst','Binary search tree (BST)','Smaller values go left, larger go right. Insert, search and delete all follow one path from the root.',
+    inb('v','number')+btn('i','Insert')+btn('s','Search',1)+btn('d','Delete',1)+btn('sm','Add sample',1)+btn('c','Clear',1),
+    infoHTML('BST rule: left subtree values are smaller than the node, right subtree values are larger.',[['Search / insert / delete','O(h): O(log n) balanced, O(n) worst case'],['Space','O(n)'],['Inorder traversal','gives sorted output']]));
+  let root=null,busy=false;
+  const path=x=>{const p=[];let c=root;while(c){p.push(c);if(x===c.v)break;c=x<c.v?c.l:c.r}return p};
+  const draw=h=>drawTree(R.v,root,{hl:h,edge:1});
+  const walk=(p,cb)=>{const h={};p.forEach((n,k)=>setTimeout(()=>{h[n.v]='#ffb347';draw(h);R.o.textContent='Path: '+p.slice(0,k+1).map(q=>q.v).join(' → ')},k*600));setTimeout(()=>cb(h),p.length*600+250)};
+  const ins=(n,x)=>{if(!n)return {v:x,l:null,r:null};if(x<n.v)n.l=ins(n.l,x);else n.r=ins(n.r,x);return n};
+  const del=(n,x)=>{if(!n)return null;if(x<n.v)n.l=del(n.l,x);else if(x>n.v)n.r=del(n.r,x);else{if(!n.l)return n.r;if(!n.r)return n.l;let s=n.r;while(s.l)s=s.l;n.v=s.v;n.r=del(n.r,s.v)}return n};
+  const found=(p,x)=>p.length>0&&p[p.length-1].v===x;
+  R.on({
+    i(){const x=num(R.inp('v'));if(busy||x===null)return R.say('Enter a number.',1);const p=path(x);if(found(p,x))return R.say(`${x} already exists.`,1);
+      busy=true;R.say(`Inserting ${x}: compare and go left or right`);walk(p,h=>{root=ins(root,x);h[x]='#4dd4c0';draw(h);R.say(`Inserted ${x}`);busy=false})},
+    s(){const x=num(R.inp('v'));if(busy||x===null)return R.say('Enter a number.',1);const p=path(x);busy=true;R.say(`Searching for ${x}`);
+      walk(p,h=>{if(found(p,x)){h[x]='#4dd4c0';R.say(`Found ${x} after ${p.length} comparison(s)`)}else R.say(`${x} not found: the path ended at NULL`,1);draw(h);busy=false})},
+    d(){const x=num(R.inp('v'));if(busy||x===null)return R.say('Enter a number.',1);const p=path(x);if(!found(p,x))return R.say(`${x} not found, nothing to delete.`,1);
+      busy=true;R.say(`Finding ${x} to delete`);walk(p,h=>{h[x]='#ff6b6b';draw(h);R.say(`Deleting ${x}`);setTimeout(()=>{root=del(root,x);draw();R.say(`Deleted ${x}`);busy=false},800)})},
+    sm(){if(busy)return;root=null;[50,30,70,20,40,60,80].forEach(x=>{root=ins(root,x)});draw();R.o.textContent='';R.say('Sample BST added.')},
+    c(){if(busy)return;root=null;draw();R.o.textContent='';R.say('Cleared.')}});
+  draw();
+})();
+
+/* ===== AVL tree: BST + balance factor + rotations (LL, RR, LR, RL) ===== */
+(function(){
+  const R=init('avl','AVL tree','A self-balancing BST. Balance factor BF = height(left) − height(right) must stay between −1 and 1. Try inserting 10, 20, 30 (one rotation), then 5, 4 and 15, 18.',
+    inb('v','number')+btn('i','Insert')+btn('c','Clear',1),
+    infoHTML('When BF becomes 2 or −2 after an insert, the tree rotates to restore balance.',[['Search / insert','O(log n) always'],['One rotation','O(1)'],['Cases','LL: right rotate. RR: left rotate. LR and RL: double rotation']]));
+  let root=null,busy=false;
+  const rotR=n=>{const x=n.l;n.l=x.r;x.r=n;return x},rotL=n=>{const x=n.r;n.r=x.l;x.l=n;return x};
+  const draw=h=>drawTree(R.v,root,{hl:h,bf:1});
+  const put=(par,old,nw)=>{if(par){if(par.l===old)par.l=nw;else par.r=nw}else root=nw};
+  R.on({
+    i(){const x=num(R.inp('v'));if(busy||x===null)return R.say('Enter a number.',1);
+      let c=root;const path=[];while(c){path.push(c);if(x===c.v)return R.say(`${x} already exists.`,1);c=x<c.v?c.l:c.r}
+      const nn={v:x,l:null,r:null};
+      if(!path.length)root=nn;else{const p=path[path.length-1];if(x<p.v)p.l=nn;else p.r=nn}
+      busy=true;draw({[x]:'#4dd4c0'});
+      let k=path.length-1;while(k>=0&&Math.abs(bf(path[k]))<=1)k--;
+      if(k<0){R.say(`Inserted ${x}. Every BF is within -1 to 1, so no rotation needed.`);busy=false;return}
+      const z=path[k],par=k>0?path[k-1]:null,steps=[];let type;
+      if(bf(z)>1){
+        if(bf(z.l)>=0){type='Left-Left case: right rotation';steps.push(()=>put(par,z,rotR(z)))}
+        else{type='Left-Right case: left rotation on the child, then right rotation';steps.push(()=>{z.l=rotL(z.l)},()=>put(par,z,rotR(z)))}
+      }else{
+        if(bf(z.r)<=0){type='Right-Right case: left rotation';steps.push(()=>put(par,z,rotL(z)))}
+        else{type='Right-Left case: right rotation on the child, then left rotation';steps.push(()=>{z.r=rotR(z.r)},()=>put(par,z,rotL(z)))}}
+      R.say(`Imbalance at ${z.v} (BF ${bf(z)}). ${type}`,1);
+      setTimeout(()=>draw({[z.v]:'#ff6b6b'}),700);
+      steps.forEach((f,i)=>setTimeout(()=>{f();draw({[z.v]:'#ffb347'})},1700+i*1400));
+      setTimeout(()=>{draw();R.say(`Balanced again. Fixed with: ${type}`);busy=false},1700+steps.length*1400)},
+    c(){if(busy)return;root=null;draw();R.say('Cleared.')}});
+  draw();
+})();
+
+/* ===== Tab navigation ===== */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('cur',x===b))});
+</script></body></html>
